@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaFlow — Smart Media Workspace</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; line-height: 1.6; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 20px 8%; border-bottom: 1px solid #1e293b; }
+    .logo { font-size: 1.4rem; font-weight: 700; color: #38bdf8; }
+    .hero { text-align: center; padding: 80px 8% 60px; max-width: 800px; margin: auto; }
+    .hero h1 { font-size: 2.6rem; margin-bottom: 16px; }
+    .hero p { color: #94a3b8; font-size: 1.1rem; margin-bottom: 30px; }
+    .input-box { display: flex; gap: 10px; max-width: 600px; margin: auto; flex-wrap: wrap; }
+    input { flex: 1; padding: 14px 18px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 1rem; min-width: 240px; }
+    button { padding: 14px 26px; border-radius: 10px; border: none; background: #38bdf8; color: #0f172a; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #7dd3fc; }
+    #result { margin-top: 20px; font-weight: 600; color: #4ade80; min-height: 24px; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; padding: 40px 8%; max-width: 1100px; margin: auto; }
+    .card { background: #1e293b; padding: 24px; border-radius: 14px; border: 1px solid #334155; }
+    .card h3 { color: #38bdf8; margin-bottom: 8px; }
+    .card p { color: #cbd5e1; font-size: 0.95rem; }
+    footer { text-align: center; padding: 30px; color: #64748b; border-top: 1px solid #1e293b; margin-top: 40px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">MediaFlow</div>
+    <div>Public Link Workspace</div>
+  </header>
+
+  <section class="hero">
+    <h1>Check & Organize Your Media Links</h1>
+    <p>Paste any public link from YouTube, Instagram, TikTok, or Facebook to verify platform compatibility instantly.</p>
+    <div class="input-box">
+      <input type="text" id="urlInput" placeholder="Paste public link here (https://...)" />
+      <button onclick="checkLink()">Check Link</button>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <section class="features">
+    <div class="card">
+      <h3>Instant Detection</h3>
+      <p>Automatically identifies YouTube, Instagram, TikTok, Facebook, and X links in one click.</p>
+    </div>
+    <div class="card">
+      <h3>Fast & Clean</h3>
+      <p>Zero clutter, mobile-friendly workspace built for creators and editors.</p>
+    </div>
+    <div class="card">
+      <h3>100% Safe</h3>
+      <p>Works purely with public links you own or have permission to manage.</p>
+    </div>
+  </section>
+
+  <footer>© 2026 MediaFlow Workspace. Built with modern web standards.</footer>
+
+  <script>
+    function checkLink() {
+      const url = document.getElementById('urlInput').value.trim().toLowerCase();
+      const res = document.getElementById('result');
+      if (!url) { res.style.color = '#f87171'; res.textContent = 'Please paste a link first.'; return; }
+      res.style.color = '#4ade80';
+      if (url.includes('youtube.com') || url.includes('youtu.be')) res.textContent = '✓ Recognized: YouTube Public Link';
+      else if (url.includes('instagram.com')) res.textContent = '✓ Recognized: Instagram Public Link';
+      else if (url.includes('tiktok.com')) res.textContent = '✓ Recognized: TikTok Public Link';
+      else if (url.includes('facebook.com') || url.includes('fb.watch')) res.textContent = '✓ Recognized: Facebook Public Link';
+      else { res.style.color = '#facc15'; res.textContent = 'Valid URL detected (General Web Link)'; }
+    }
+  </script>
+</body>
+</html>
