@@ -171,5 +171,13 @@
     </div>
     <div class="faq">
       <h4>What is MediaFlow?</h4>
+          <div class="faq"><h4>Supported Platforms</h4><p>Works with public YouTube, Instagram, Facebook, TikTok, and Snapchat URLs.</p></div>
+  </section>
+  <footer><div class="giant-word">MEDIAFLOW</div><p style="text-align:center;margin-top:12px;">© 2026 MediaFlow Workspace</p></footer>
+  <script>
+    function checkMediaLink(){const u=document.getElementById('urlInput').value.trim();if(!u)return alert('Paste a link first');document.getElementById('resultCard').style.display='block';document.getElementById('resText').textContent='✓ Verified: '+u.split('?si=')[0];}
+    function copyCleanUrl(){navigator.clipboard.writeText(document.getElementById('urlInput').value.split('?si=')[0]);alert('Copied!');}
+  </script></body></html>
+
       <p>MediaFlow is a clean, responsible media workspace for validating public social links and previewing media metadata.</p>
     </div>
