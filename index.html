@@ -1,183 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MediaFlow — Media Workspace</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #fbf9f9; color: #18181b; line-height: 1.6; }
-    a { text-decoration: none; color: inherit; }
-
-    /* Navbar */
-    nav { background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid #f1e8e8; padding: 14px 6%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; }
-    .brand-icon { background: #e11d48; color: #fff; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
-    .brand-sub { font-size: 0.65rem; letter-spacing: 0.12em; color: #71717a; display: block; font-weight: 600; }
-    .nav-links { display: flex; gap: 24px; font-size: 0.92rem; color: #52525b; font-weight: 500; }
-    .nav-links a:hover { color: #e11d48; }
-    .nav-btn { background: #e11d48; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; transition: 0.2s; }
-    .nav-btn:hover { background: #be123c; }
-
-    /* Hero Section */
-    .hero { position: relative; text-align: center; padding: 70px 6% 60px; background: linear-gradient(180deg, rgba(255,241,242,0.75) 0%, rgba(251,249,249,0.95) 100%), url('https://unsplash.com') center/cover; }
-    .dots { color: #e11d48; font-size: 1.5rem; letter-spacing: 4px; margin-bottom: 8px; font-weight: 900; }
-    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 16px; }
-    .hero h1 span { color: #e11d48; }
-    .hero p { max-width: 620px; margin: 0 auto 32px; color: #52525b; font-size: 1.05rem; }
-
-    /* Checker Box */
-    .checker-wrap { max-width: 720px; margin: 0 auto; }
-    .checker-box { background: #ffffff; padding: 10px; border-radius: 18px; box-shadow: 0 12px 35px rgba(225,29,72,0.08); border: 1px solid #f4e4e7; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .checker-box input { flex: 1; min-width: 220px; border: none; padding: 14px 16px; font-size: 0.98rem; outline: none; background: transparent; color: #18181b; }
-    .checker-box button { background: #e11d48; color: #fff; border: none; padding: 14px 26px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: 0.2s; }
-    .checker-box button:hover { background: #be123c; }
-    .platform-bar { background: #18181b; color: #e4e4e7; display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px; border-radius: 0 0 14px 14px; font-size: 0.8rem; flex-wrap: wrap; justify-content: center; }
-    .platform-bar span { background: #27272a; padding: 3px 9px; border-radius: 6px; font-weight: 600; }
-
-    /* Result Preview Card */
-    #resultCard { display: none; max-width: 680px; margin: 24px auto 0; background: #ffffff; border: 1px solid #f4e4e7; border-radius: 16px; padding: 18px; text-align: left; box-shadow: 0 8px 25px rgba(0,0,0,0.05); }
-    .res-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
-    .res-badge { background: #dcfce7; color: #15803d; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
-    .thumb-preview { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; margin-top: 10px; display: none; }
-    .copy-btn { background: #18181b; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-weight: 600; }
-
-    /* Sections */
-    .section { max-width: 1060px; margin: 75px auto; padding: 0 6%; }
-    .sec-head { text-align: center; margin-bottom: 42px; }
-    .sec-head h2 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
-    .sec-head p { color: #71717a; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
-    .card { background: #ffffff; border: 1px solid #f1e8e8; border-radius: 18px; padding: 26px; transition: 0.2s; }
-    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.04); }
-    .num { color: #e11d48; font-weight: 800; font-size: 0.9rem; margin-bottom: 8px; }
-    .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-    .card p { color: #52525b; font-size: 0.94rem; }
-
-    /* FAQs */
-    .faq { background: #ffffff; border: 1px solid #f1e8e8; border-radius: 14px; padding: 20px 24px; margin-bottom: 12px; }
-    .faq h4 { font-size: 1.02rem; margin-bottom: 6px; color: #18181b; }
-    .faq p { color: #52525b; font-size: 0.94rem; }
-
-    /* Dark Footer matching screenshot */
-    footer { background: #141416; color: #a1a1aa; padding: 60px 6% 20px; margin-top: 80px; overflow: hidden; }
-    .footer-grid { max-width: 1060px; margin: 0 auto 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; }
-    .footer-brand { color: #fff; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .footer-col h5 { color: #fff; font-size: 0.8rem; letter-spacing: 0.1em; margin-bottom: 14px; text-transform: uppercase; }
-    .footer-col h5::before { content: "• "; color: #e11d48; }
-    .footer-col ul { list-style: none; }
-    .footer-col li { margin-bottom: 8px; font-size: 0.92rem; }
-    .footer-col a:hover { color: #fff; }
-    .footer-bottom { max-width: 1060px; margin: 0 auto; border-top: 1px solid #27272a; padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; }
-    .status-pill { background: #1f1f23; color: #e4e4e7; padding: 4px 12px; border-radius: 999px; }
-    .status-pill span { color: #22c55e; }
-    .giant-word { text-align: center; font-size: clamp(3.5rem, 14vw, 11rem); font-weight: 900; letter-spacing: 0.04em; background: linear-gradient(180deg, #9f1239 0%, #27272a 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 0.95; margin-top: 30px; user-select: none; }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediaFlow</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:#fbf9f9;color:#18181b;line-height:1.5}
+a{text-decoration:none;color:inherit}
+nav{background:#fff;border-bottom:1px solid #f1e8e8;padding:14px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.2rem}
+.icon{background:#e11d48;color:#fff;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.links{display:flex;gap:20px;font-size:.92rem;color:#52525b}
+.btn{background:#e11d48;color:#fff;padding:9px 18px;border-radius:99px;font-size:.88rem;font-weight:600}
+.hero{text-align:center;padding:70px 6% 60px;background:linear-gradient(rgba(255,241,242,.82),rgba(251,249,249,.96)),url('https://unsplash.com') center/cover}
+.dots{color:#e11d48;font-size:1.6rem;letter-spacing:4px;font-weight:900}
+h1{font-size:clamp(2.2rem,5vw,3.5rem);font-weight:800;line-height:1.1;margin:8px 0 14px}
+h1 span{color:#e11d48}
+.sub{max-width:580px;margin:0 auto 28px;color:#52525b}
+.box{max-width:680px;margin:0 auto;background:#fff;padding:9px;border-radius:16px;box-shadow:0 10px 30px rgba(225,29,72,.08);border:1px solid #f4e4e7;display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:200px;border:none;padding:13px 15px;font-size:.95rem;outline:none}
+button{background:#e11d48;color:#fff;border:none;padding:13px 24px;border-radius:11px;font-weight:700;cursor:pointer}
+.bar{background:#18181b;color:#e4e4e7;display:inline-flex;gap:10px;padding:7px 18px;border-radius:0 0 13px 13px;font-size:.78rem;flex-wrap:wrap}
+.bar span{background:#27272a;padding:2px 8px;border-radius:5px}
+#res{display:none;max-width:640px;margin:20px auto 0;background:#fff;border:1px solid #f4e4e7;border-radius:14px;padding:16px;text-align:left}
+.sec{max-width:1020px;margin:65px auto;padding:0 6%}
+.sec h2{text-align:center;font-size:2rem;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:#fff;border:1px solid #f1e8e8;border-radius:16px;padding:22px}
+.num{color:#e11d48;font-weight:800;margin-bottom:6px}
+.faq{background:#fff;border:1px solid #f1e8e8;border-radius:12px;padding:16px 20px;margin-bottom:10px}
+footer{background:#141416;color:#a1a1aa;padding:50px 6% 10px;margin-top:60px;overflow:hidden}
+.fgrid{max-width:1020px;margin:0 auto 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px}
+.fgrid h5{color:#fff;font-size:.8rem;margin-bottom:10px;text-transform:uppercase}
+.fgrid h5::before{content:"• ";color:#e11d48}
+.fbot{max-width:1020px;margin:0 auto;border-top:1px solid #27272a;padding-top:16px;display:flex;justify-content:space-between;font-size:.8rem;flex-wrap:wrap;gap:8px}
+.pill{background:#1f1f23;color:#fff;padding:3px 11px;border-radius:99px}
+.pill span{color:#22c55e}
+.big{text-align:center;font-size:clamp(3.2rem,14vw,10.5rem);font-weight:900;background:linear-gradient(#9f1239,#27272a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:.95;margin-top:24px}
+</style>
 </head>
 <body>
-
-  <nav>
-    <a href="#" class="brand">
-      <div class="brand-icon">MF</div>
-      <div>MediaFlow <span class="brand-sub">MEDIA WORKSPACE</span></div>
-    </a>
-    <div class="nav-links">
-      <a href="#how">How it works</a>
-      <a href="#features">Features</a>
-      <a href="#faqs">FAQs</a>
-    </div>
-    <a href="#checker" class="nav-btn">Check a link ↗</a>
-  </nav>
-
-  <section class="hero" id="checker">
-    <div class="dots">••</div>
-    <h1>Online media,<br>made <span>simple.</span></h1>
-    <p>Check public links from the platforms you use, keep your workflow organized, and preview media details in one clean workspace.</p>
-
-    <div class="checker-wrap">
-      <div class="checker-box">
-        <input type="text" id="urlInput" placeholder="Paste a public media link here..." />
-        <button onclick="checkMediaLink()">Check link →</button>
-      </div>
-      <div class="platform-bar">
-        Recognized platforms:
-        <span>YouTube</span>
-        <span>Instagram</span>
-        <span>Facebook</span>
-        <span>TikTok</span>
-        <span>Snapchat</span>
-      </div>
-
-      <div id="resultCard">
-        <div class="res-header">
-          <span class="res-badge" id="platformBadge">Recognized</span>
-          <button class="copy-btn" onclick="copyCleanUrl()">Copy Clean Link</button>
-        </div>
-        <p id="resText" style="font-size:0.92rem; color:#3f3f46; word-break:break-all;"></p>
-        <img id="thumbImg" class="thumb-preview" alt="Video Preview" />
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="how">
-    <div class="sec-head">
-      <h2>How it works</h2>
-      <p>Three simple steps to verify and organize your public links.</p>
-    </div>
-    <div class="grid-3">
-      <div class="card">
-        <div class="num">01</div>
-        <h3>Copy your public link</h3>
-        <p>Grab a standard URL from YouTube, Instagram, Facebook, TikTok, or Snapchat that you own or have permission to manage.</p>
-      </div>
-      <div class="card">
-        <div class="num">02</div>
-        <h3>Paste into MediaFlow</h3>
-        <p>Drop your link into the workspace box above—zero sign-up or installation needed.</p>
-      </div>
-      <div class="card">
-        <div class="num">03</div>
-        <h3>Preview & verify</h3>
-        <p>Instantly detect the platform, preview supported thumbnails, and copy a clean link.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="features">
-    <div class="sec-head">
-      <h2>Built for clarity</h2>
-      <p>Fast, lightweight, and mobile-ready tools for creators.</p>
-    </div>
-    <div class="grid-3">
-      <div class="card">
-        <h3>Instant Platform Detection</h3>
-        <p>Automatically identifies major social video platforms and cleans tracking parameters.</p>
-      </div>
-      <div class="card">
-        <h3>YouTube Thumbnail Preview</h3>
-        <p>Extracts and displays high-quality video thumbnails directly inside your browser.</p>
-      </div>
-      <div class="card">
-        <h3>Responsible Workspace</h3>
-        <p>Designed strictly for public links with transparent platform compliance.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="faqs">
-    <div class="sec-head">
-      <h2>FAQs</h2>
-      <p>Common questions about MediaFlow.</p>
-    </div>
-    <div class="faq">
-      <h4>What is MediaFlow?</h4>
-          <div class="faq"><h4>Supported Platforms</h4><p>Works with public YouTube, Instagram, Facebook, TikTok, and Snapchat URLs.</p></div>
-  </section>
-  <footer><div class="giant-word">MEDIAFLOW</div><p style="text-align:center;margin-top:12px;">© 2026 MediaFlow Workspace</p></footer>
-  <script>
-    function checkMediaLink(){const u=document.getElementById('urlInput').value.trim();if(!u)return alert('Paste a link first');document.getElementById('resultCard').style.display='block';document.getElementById('resText').textContent='✓ Verified: '+u.split('?si=')[0];}
-    function copyCleanUrl(){navigator.clipboard.writeText(document.getElementById('urlInput').value.split('?si=')[0]);alert('Copied!');}
-  </script></body></html>
-
-      <p>MediaFlow is a clean, responsible media workspace for validating public social links and previewing media metadata.</p>
-    </div>
+<nav>
+  <a href="#" class="logo"><div class="icon">🔗</div>MediaFlow</a>
+  <div class="links"><a href="#how">How it works</a><a href="#feat">Features</a><a href="#faq">FAQs</a></div>
+  <a href="#top" class="btn">Check a link ↗</a>
+</nav>
+<section class="hero" id="top">
+  <div class="dots">••</div>
+  <h1>Online media,<br>made <span>simple.</span></h1>
+  <p class="sub">Check public links from the platforms you use, keep your workflow organized, and verify media URLs in one clean workspace.</p>
+  <div class="box"><input id="u" placeholder="Paste a public media link here..."><button onclick="go()">Check link →</button></div>
+  <div class="bar">Recognized platforms: <span>YouTube</span><span>Instagram</span><span>Facebook</span><span>TikTok</span><span>Snapchat</span></div>
+  <div id="res"><b id="plat" style="color:#16a34a"></b><p id="clean" style="font-size:.9rem;margin:6px 0;word-break:break-all"></p><button onclick="cp()" style="padding:7px 14px;font-size:.8rem;background:#18181b">Copy Clean Link</button></div>
+</section>
+<section class="sec" id="how"><h2>How it works</h2><div class="grid">
+  <div class="card"><div class="num">01</div><h3>Copy public link</h3><p>Copy any standard URL from YouTube, Instagram, Facebook, TikTok, or Snapchat.</p></div>
+  <div class="card"><div class="num">02</div><h3>Paste in box</h3><p>Drop your link above—no login or signup required.</p></div>
+  <div class="card"><div class="num">03</div><h3>Verify & clean</h3><p>Instantly detect the platform and copy a clean link without tracking tags.</p></div>
+</div></section>
+<section class="sec" id="feat"><h2>Features</h2><div class="grid">
+  <div class="card"><h3>Fast Detection</h3><p>Recognizes major social video links in one click.</p></div>
+  <div class="card"><h3>Mobile Ready</h3><p>Lightweight, fast design built for phones and desktops.</p></div>
+  <div class="card"><h3>Safe & Clean</h3><p>Built strictly for public links with zero clutter.</p></div>
+</div></section>
+<section class="sec" id="faq"><h2>FAQs</h2>
+  <div class="faq"><h4>What is MediaFlow?</h4><p>A clean workspace to verify and organize public social media links.</p></div>
+  <div class="faq"><h4>Is it free?</h4><p>Yes, 100% free to use on any mobile or computer.</p></div>
+</section>
+<footer>
+  <div class="fgrid">
+    <div><div class="logo" style="color:#fff;margin-bottom:8px"><div class="icon">🔗</div>MediaFlow</div><p style="font-size:.88rem">A calm, responsible workspace for your public media links.</p></div>
+    <div><h5>Product</h5><p><a href="#top">Link checker</a><br><a href="#how">How it works</a><br><a href="#feat">Features</a></p></div>
+    <div><h5>Resources</h5><p><a href="#faq">FAQs</a><br><a href="#top">Back to top</a></p></div>
+    <div><h5>Platforms</h5><p>YouTube<br>Instagram<br>Facebook & more</p></div>
+  </div>
+  <div class="fbot"><div>© 2026 MediaFlow. Public link verification workspace.</div><div class="pill"><span>●</span> Interface online</div></div>
+  <div class="big">MEDIAFLOW</div>
+</footer>
+<script>
+let c="";
+function go(){
+  let v=document.getElementById('u').value.trim();if(!v)return alert('Paste a link first');
+  c=v.split('?si=')[0];let l=v.toLowerCase(),p="✓ Valid Web Link";
+  if(l.includes('youtu'))p="✓ YouTube Public Link";else if(l.includes('instagram'))p="✓ Instagram Public Link";
+  else if(l.includes('facebook')||l.includes('fb.'))p="✓ Facebook Public Link";else if(l.includes('tiktok'))p="✓ TikTok Public Link";
+  else if(l.includes('snapchat'))p="✓ Snapchat Public Link";
+  document.getElementById('plat').textContent=p;document.getElementById('clean').textContent=c;document.getElementById('res').style.display='block';
+}
+function cp(){navigator.clipboard.writeText(c);alert('Clean link copied!');}
+</script>
+</body>
+</html>
