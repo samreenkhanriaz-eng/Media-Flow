@@ -1,454 +1,175 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LinkNest - Media Workspace</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaFlow — Media Workspace</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #fbf9f9; color: #18181b; line-height: 1.6; }
+    a { text-decoration: none; color: inherit; }
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    /* Navbar */
+    nav { background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid #f1e8e8; padding: 14px 6%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; }
+    .brand-icon { background: #e11d48; color: #fff; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .brand-sub { font-size: 0.65rem; letter-spacing: 0.12em; color: #71717a; display: block; font-weight: 600; }
+    .nav-links { display: flex; gap: 24px; font-size: 0.92rem; color: #52525b; font-weight: 500; }
+    .nav-links a:hover { color: #e11d48; }
+    .nav-btn { background: #e11d48; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; transition: 0.2s; }
+    .nav-btn:hover { background: #be123c; }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f7f9fc;
-    color: #172033;
-    line-height: 1.6;
-}
+    /* Hero Section */
+    .hero { position: relative; text-align: center; padding: 70px 6% 60px; background: linear-gradient(180deg, rgba(255,241,242,0.75) 0%, rgba(251,249,249,0.95) 100%), url('https://unsplash.com') center/cover; }
+    .dots { color: #e11d48; font-size: 1.5rem; letter-spacing: 4px; margin-bottom: 8px; font-weight: 900; }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 16px; }
+    .hero h1 span { color: #e11d48; }
+    .hero p { max-width: 620px; margin: 0 auto 32px; color: #52525b; font-size: 1.05rem; }
 
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 22px 8%;
-    background: white;
-}
+    /* Checker Box */
+    .checker-wrap { max-width: 720px; margin: 0 auto; }
+    .checker-box { background: #ffffff; padding: 10px; border-radius: 18px; box-shadow: 0 12px 35px rgba(225,29,72,0.08); border: 1px solid #f4e4e7; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .checker-box input { flex: 1; min-width: 220px; border: none; padding: 14px 16px; font-size: 0.98rem; outline: none; background: transparent; color: #18181b; }
+    .checker-box button { background: #e11d48; color: #fff; border: none; padding: 14px 26px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: 0.2s; }
+    .checker-box button:hover { background: #be123c; }
+    .platform-bar { background: #18181b; color: #e4e4e7; display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px; border-radius: 0 0 14px 14px; font-size: 0.8rem; flex-wrap: wrap; justify-content: center; }
+    .platform-bar span { background: #27272a; padding: 3px 9px; border-radius: 6px; font-weight: 600; }
 
-.logo {
-    font-size: 25px;
-    font-weight: bold;
-    color: #6555e8;
-}
+    /* Result Preview Card */
+    #resultCard { display: none; max-width: 680px; margin: 24px auto 0; background: #ffffff; border: 1px solid #f4e4e7; border-radius: 16px; padding: 18px; text-align: left; box-shadow: 0 8px 25px rgba(0,0,0,0.05); }
+    .res-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .res-badge { background: #dcfce7; color: #15803d; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .thumb-preview { width: 100%; max-height: 280px; object-fit: cover; border-radius: 12px; margin-top: 10px; display: none; }
+    .copy-btn { background: #18181b; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-weight: 600; }
 
-nav a {
-    text-decoration: none;
-    color: #333;
-    margin-left: 25px;
-}
+    /* Sections */
+    .section { max-width: 1060px; margin: 75px auto; padding: 0 6%; }
+    .sec-head { text-align: center; margin-bottom: 42px; }
+    .sec-head h2 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .sec-head p { color: #71717a; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
+    .card { background: #ffffff; border: 1px solid #f1e8e8; border-radius: 18px; padding: 26px; transition: 0.2s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.04); }
+    .num { color: #e11d48; font-weight: 800; font-size: 0.9rem; margin-bottom: 8px; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .card p { color: #52525b; font-size: 0.94rem; }
 
-nav a:hover {
-    color: #6555e8;
-}
+    /* FAQs */
+    .faq { background: #ffffff; border: 1px solid #f1e8e8; border-radius: 14px; padding: 20px 24px; margin-bottom: 12px; }
+    .faq h4 { font-size: 1.02rem; margin-bottom: 6px; color: #18181b; }
+    .faq p { color: #52525b; font-size: 0.94rem; }
 
-.hero {
-    text-align: center;
-    padding: 100px 20px;
-    background: linear-gradient(135deg,#eef0ff,#ffffff);
-}
-
-.hero h1 {
-    font-size: 52px;
-    margin-bottom: 15px;
-}
-
-.hero h1 span {
-    color: #6555e8;
-}
-
-.hero p {
-    color: #68738a;
-    font-size: 17px;
-    margin-bottom: 30px;
-}
-
-.checker {
-    max-width: 650px;
-    margin: auto;
-    background: white;
-    padding: 15px;
-    border-radius: 15px;
-    display: flex;
-    gap: 10px;
-    box-shadow: 0 8px 30px #00000010;
-}
-
-.checker input {
-    flex: 1;
-    min-width: 0;
-    padding: 16px;
-    border: none;
-    outline: none;
-    font-size: 15px;
-}
-
-button {
-    border: none;
-    background: #6555e8;
-    color: white;
-    padding: 15px 25px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-button:hover {
-    background: #5141cf;
-}
-
-#result {
-    max-width: 650px;
-    margin: 20px auto 0;
-    padding: 15px;
-    border-radius: 10px;
-    display: none;
-    background: white;
-}
-
-.platforms {
-    margin-top: 25px;
-    color: #68738a;
-}
-
-section {
-    padding: 75px 8%;
-    text-align: center;
-}
-
-section h2 {
-    font-size: 35px;
-    margin-bottom: 15px;
-}
-
-.subtitle {
-    color: #68738a;
-    margin-bottom: 40px;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
-    gap: 20px;
-}
-
-.card {
-    background: white;
-    padding: 30px 20px;
-    border-radius: 15px;
-    box-shadow: 0 5px 20px #00000008;
-}
-
-.card h3 {
-    margin-bottom: 10px;
-    color: #6555e8;
-}
-
-.card p {
-    color: #68738a;
-}
-
-.steps {
-    background: #eef0ff;
-}
-
-.step {
-    padding: 25px;
-}
-
-.number {
-    color: #6555e8;
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.faq {
-    max-width: 750px;
-    margin: 15px auto;
-    text-align: left;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    cursor: pointer;
-}
-
-.faq p {
-    display: none;
-    color: #68738a;
-    padding-top: 12px;
-}
-
-footer {
-    background: #171d31;
-    color: white;
-    text-align: center;
-    padding: 35px 15px;
-}
-
-footer p {
-    color: #b7bdd0;
-}
-
-@media(max-width:600px) {
-    header {
-        padding: 18px;
-    }
-
-    nav a {
-        margin-left: 8px;
-        font-size: 12px;
-    }
-
-    .hero h1 {
-        font-size: 36px;
-    }
-
-    .checker {
-        flex-direction: column;
-    }
-
-    .checker button {
-        width: 100%;
-    }
-}
-</style>
+    /* Dark Footer matching screenshot */
+    footer { background: #141416; color: #a1a1aa; padding: 60px 6% 20px; margin-top: 80px; overflow: hidden; }
+    .footer-grid { max-width: 1060px; margin: 0 auto 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; }
+    .footer-brand { color: #fff; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .footer-col h5 { color: #fff; font-size: 0.8rem; letter-spacing: 0.1em; margin-bottom: 14px; text-transform: uppercase; }
+    .footer-col h5::before { content: "• "; color: #e11d48; }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 8px; font-size: 0.92rem; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom { max-width: 1060px; margin: 0 auto; border-top: 1px solid #27272a; padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; }
+    .status-pill { background: #1f1f23; color: #e4e4e7; padding: 4px 12px; border-radius: 999px; }
+    .status-pill span { color: #22c55e; }
+    .giant-word { text-align: center; font-size: clamp(3.5rem, 14vw, 11rem); font-weight: 900; letter-spacing: 0.04em; background: linear-gradient(180deg, #9f1239 0%, #27272a 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 0.95; margin-top: 30px; user-select: none; }
+  </style>
 </head>
-
 <body>
 
-<header>
-    <div class="logo">LinkNest.</div>
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#features">Features</a>
-        <a href="#faq">FAQs</a>
-    </nav>
-</header>
-
-<div class="hero" id="home">
-
-    <h1>Online Media,<br><span>Made Simple.</span></h1>
-
-    <p>
-        One link. One clean workspace.
-        Check your public media links easily.
-    </p>
-
-    <div class="checker" id="checker">
-        <input
-            type="url"
-            id="linkInput"
-            placeholder="Paste your media link here..."
-        >
-
-        <button onclick="checkLink()">Check Link</button>
+  <nav>
+    <a href="#" class="brand">
+      <div class="brand-icon">MF</div>
+      <div>MediaFlow <span class="brand-sub">MEDIA WORKSPACE</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#faqs">FAQs</a>
     </div>
+    <a href="#checker" class="nav-btn">Check a link ↗</a>
+  </nav>
 
-    <div id="result"></div>
+  <section class="hero" id="checker">
+    <div class="dots">••</div>
+    <h1>Online media,<br>made <span>simple.</span></h1>
+    <p>Check public links from the platforms you use, keep your workflow organized, and preview media details in one clean workspace.</p>
 
-    <div class="platforms">
-        Supported: YouTube | Instagram | Facebook |
-        TikTok | Snapchat
-    </div>
+    <div class="checker-wrap">
+      <div class="checker-box">
+        <input type="text" id="urlInput" placeholder="Paste a public media link here..." />
+        <button onclick="checkMediaLink()">Check link →</button>
+      </div>
+      <div class="platform-bar">
+        Recognized platforms:
+        <span>YouTube</span>
+        <span>Instagram</span>
+        <span>Facebook</span>
+        <span>TikTok</span>
+        <span>Snapchat</span>
+      </div>
 
-</div>
-
-<section id="features">
-
-    <h2>Why Choose LinkNest?</h2>
-
-    <p class="subtitle">
-        Everything you need in one simple workspace.
-    </p>
-
-    <div class="cards">
-
-        <div class="card">
-            <h3>Fast Recognition</h3>
-            <p>Identify supported social media links quickly.</p>
+      <div id="resultCard">
+        <div class="res-header">
+          <span class="res-badge" id="platformBadge">Recognized</span>
+          <button class="copy-btn" onclick="copyCleanUrl()">Copy Clean Link</button>
         </div>
-
-        <div class="card">
-            <h3>Easy To Use</h3>
-            <p>Simple interface with no confusing controls.</p>
-        </div>
-
-        <div class="card">
-            <h3>Mobile Friendly</h3>
-            <p>Works on mobile phones, tablets and computers.</p>
-        </div>
-
-        <div class="card">
-            <h3>Safe & Responsible</h3>
-            <p>Designed for public content you own or have permission to use.</p>
-        </div>
-
+        <p id="resText" style="font-size:0.92rem; color:#3f3f46; word-break:break-all;"></p>
+        <img id="thumbImg" class="thumb-preview" alt="Video Preview" />
+      </div>
     </div>
+  </section>
 
-</section>
-
-<section class="steps">
-
-    <h2>How It Works</h2>
-
-    <div class="cards">
-
-        <div class="step">
-            <div class="number">01</div>
-            <h3>Copy Link</h3>
-            <p>Copy a public media URL.</p>
-        </div>
-
-        <div class="step">
-            <div class="number">02</div>
-            <h3>Paste Link</h3>
-            <p>Paste your URL into LinkNest.</p>
-        </div>
-
-        <div class="step">
-            <div class="number">03</div>
-            <h3>Check Link</h3>
-            <p>See which platform the link belongs to.</p>
-        </div>
-
+  <section class="section" id="how">
+    <div class="sec-head">
+      <h2>How it works</h2>
+      <p>Three simple steps to verify and organize your public links.</p>
     </div>
-
-</section>
-
-<section id="faq">
-
-    <h2>Frequently Asked Questions</h2>
-
-    <div class="faq" onclick="toggleFaq(this)">
-        <h3>What is LinkNest? +</h3>
-        <p>LinkNest is a simple public media link recognition tool.</p>
+    <div class="grid-3">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>Copy your public link</h3>
+        <p>Grab a standard URL from YouTube, Instagram, Facebook, TikTok, or Snapchat that you own or have permission to manage.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>Paste into MediaFlow</h3>
+        <p>Drop your link into the workspace box above—zero sign-up or installation needed.</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>Preview & verify</h3>
+        <p>Instantly detect the platform, preview supported thumbnails, and copy a clean link.</p>
+      </div>
     </div>
+  </section>
 
-    <div class="faq" onclick="toggleFaq(this)">
-        <h3>Which platforms are supported? +</h3>
-        <p>YouTube, Instagram, Facebook, TikTok and Snapchat.</p>
+  <section class="section" id="features">
+    <div class="sec-head">
+      <h2>Built for clarity</h2>
+      <p>Fast, lightweight, and mobile-ready tools for creators.</p>
     </div>
-
-    <div class="faq" onclick="toggleFaq(this)">
-        <h3>Does it download videos? +</h3>
-        <p>No. This version only checks links and recognizes platforms.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Instant Platform Detection</h3>
+        <p>Automatically identifies major social video platforms and cleans tracking parameters.</p>
+      </div>
+      <div class="card">
+        <h3>YouTube Thumbnail Preview</h3>
+        <p>Extracts and displays high-quality video thumbnails directly inside your browser.</p>
+      </div>
+      <div class="card">
+        <h3>Responsible Workspace</h3>
+        <p>Designed strictly for public links with transparent platform compliance.</p>
+      </div>
     </div>
+  </section>
 
-    <div class="faq" onclick="toggleFaq(this)">
-        <h3>Is it mobile friendly? +</h3>
-        <p>Yes. The design adjusts to different screen sizes.</p>
+  <section class="section" id="faqs">
+    <div class="sec-head">
+      <h2>FAQs</h2>
+      <p>Common questions about MediaFlow.</p>
     </div>
-
-</section>
-
-<footer>
-    <h2>LinkNest.</h2>
-    <p>Your media workspace, made simple.</p>
-    <p>© 2026 LinkNest. All rights reserved.</p>
-</footer>
-
-<script>
-
-function checkLink() {
-
-    const input = document.getElementById("linkInput");
-    const result = document.getElementById("result");
-
-    const value = input.value.trim();
-
-    if (!value) {
-        result.style.display = "block";
-        result.innerHTML = "Please paste a link first.";
-        return;
-    }
-
-    let url;
-
-    try {
-        url = new URL(value);
-    } catch {
-        result.style.display = "block";
-        result.innerHTML = "Please enter a valid URL.";
-        return;
-    }
-
-    if (!["https:", "http:"].includes(url.protocol)) {
-        result.style.display = "block";
-        result.innerHTML = "Only HTTP and HTTPS links are supported.";
-        return;
-    }
-
-    const host = url.hostname.toLowerCase().replace(/^www\./, "");
-
-    const platforms = [
-        {
-            name: "YouTube",
-            domains: ["youtube.com", "youtu.be"]
-        },
-        {
-            name: "Instagram",
-            domains: ["instagram.com"]
-        },
-        {
-            name: "Facebook",
-            domains: ["facebook.com", "fb.watch", "fb.com"]
-        },
-        {
-            name: "TikTok",
-            domains: ["tiktok.com"]
-        },
-        {
-            name: "Snapchat",
-            domains: ["snapchat.com"]
-        }
-    ];
-
-    const found = platforms.find(platform =>
-        platform.domains.some(domain =>
-            host === domain || host.endsWith("." + domain)
-        )
-    );
-
-    result.style.display = "block";
-
-    if (found) {
-
-        result.style.color = "#218653";
-
-        result.innerHTML = `
-            <h3>✓ Platform Recognized!</h3>
-            <p>Platform: <b>${found.name}</b></p>
-            <p>Your public link is from a supported platform.</p>
-            <small>This is link recognition only, not a download.</small>
-        `;
-
-    } else {
-
-        result.style.color = "#d04444";
-
-        result.innerHTML = `
-            <h3>Platform Not Recognized</h3>
-            <p>Please enter a YouTube, Instagram, Facebook,
-            TikTok or Snapchat link.</p>
-        `;
-
-    }
-
-}
-
-function toggleFaq(element) {
-
-    const answer = element.querySelector("p");
-
-    answer.style.display =
-        answer.style.display === "block" ? "none" : "block";
-
-}
-
-</script>
-
-</body>
-</html>
-
+    <div class="faq">
+      <h4>What is MediaFlow?</h4>
+      <p>MediaFlow is a clean, responsible media workspace for validating public social links and previewing media metadata.</p>
+    </div>
