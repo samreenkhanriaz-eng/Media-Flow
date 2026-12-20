@@ -98,6 +98,11 @@ button:hover {
   background: #1d4ed8;
 }
 
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 #result {
   display: none;
   max-width: 720px;
@@ -239,16 +244,19 @@ footer p {
       type="url"
       id="videoURL"
       placeholder="Paste direct video URL here..."
+      autocomplete="url"
     >
-    <button onclick="checkVideo()">Get Video →</button>
+    <button id="getBtn" type="button" onclick="checkVideo()">
+      Get Video →
+    </button>
   </div>
 
   <div id="result">
 
     <h3 id="videoTitle">Video Preview</h3>
 
-    <div id="message" class="status">
-      Checking video...
+    <div id="message" class="status" role="status" aria-live="polite">
+      Paste a video URL to begin.
     </div>
 
     <video
@@ -261,11 +269,20 @@ footer p {
 
     <div class="actions">
 
-      <button id="downloadBtn" onclick="downloadVideo()">
+      <button
+        id="downloadBtn"
+        type="button"
+        onclick="downloadVideo()"
+        disabled
+      >
         Download Video ↓
       </button>
 
-      <button class="secondary" onclick="copyURL()">
+      <button
+        class="secondary"
+        type="button"
+        onclick="copyURL()"
+      >
         Copy Link
       </button>
 
@@ -276,7 +293,6 @@ footer p {
 </section>
 
 <section class="section">
-
   <h2>How It Works</h2>
 
   <div class="grid">
@@ -306,11 +322,9 @@ footer p {
     </div>
 
   </div>
-
 </section>
 
 <section class="section">
-
   <h2>Supported Formats</h2>
 
   <div class="grid">
@@ -331,7 +345,49 @@ footer p {
     </div>
 
   </div>
+</section>
 
+<section class="section">
+  <h2>What Will Work?</h2>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>Direct Authorized MP4</h3>
+      <p>Supported</p>
+    </div>
+
+    <div class="card">
+      <h3>Direct Authorized WebM</h3>
+      <p>Supported</p>
+    </div>
+
+    <div class="card">
+      <h3>Video Preview</h3>
+      <p>Supported</p>
+    </div>
+
+    <div class="card">
+      <h3>Backend Download</h3>
+      <p>Supported</p>
+    </div>
+
+    <div class="card">
+      <h3>Copy Video Link</h3>
+      <p>Supported</p>
+    </div>
+
+    <div class="card">
+      <h3>YouTube Watch Link Extraction</h3>
+      <p>Not Included</p>
+    </div>
+
+    <div class="card">
+      <h3>TikTok / Instagram Extraction</h3>
+      <p>Not Included</p>
+    </div>
+
+  </div>
 </section>
 
 <footer>
@@ -341,36 +397,74 @@ footer p {
 </footer>
 
 <script>
-
 let currentURL = "";
-let videoBlob = null;
 let fileName = "MediaFlow-Video.mp4";
+let requestNumber = 0;
 
-function showMessage(message, type = "") {
+const API_ENDPOINT = "/api/video";
 
-  const box = document.getElementById("message");
+const allowedExtensions = [
+  "mp4", "webm", "ogg", "ogv", "mov", "m4v"
+];
 
-  box.textContent = message;
-  box.className = "status " + type;
+const input = document.getElementById("videoURL");
+const result = document.getElementById("result");
+const preview = document.getElementById("preview");
+const message = document.getElementById("message");
+const getBtn = document.getElementById("getBtn");
+const downloadBtn = document.getElementById("downloadBtn");
 
+function showMessage(text, type = "") {
+  message.textContent = text;
+  message.className = "status " + type;
 }
 
-function checkVideo() {
+function resetVideo() {
+  preview.pause();
+  preview.removeAttribute("src");
+  preview.load();
+  preview.style.display = "none";
 
-  const input = document.getElementById("videoURL")
-    .value.trim();
+  currentURL = "";
+  downloadBtn.disabled = true;
+}
 
-  const result = document.getElementById("result");
-  const video = document.getElementById("preview");
-  const downloadBtn = document.getElementById("downloadBtn");
+function getExtension(url) {
+  const match = url.pathname.match(/\.([a-z0-9]+)$/i);
+  return match ? match[1].toLowerCase() : "";
+}
+
+function apiURL(url, action) {
+  const endpoint = new URL(API_ENDPOINT, window.location.origin);
+  endpoint.searchParams.set("url", url);
+  endpoint.searchParams.set("action", action);
+  return endpoint.pathname + endpoint.search;
+}
+
+async function readAPIResponse(response) {
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("Server returned an invalid response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || "Video request failed.");
+  }
+
+  return data;
+}
+
+async function checkVideo() {
+  const myRequest = ++requestNumber;
+  const value = input.value.trim();
 
   result.style.display = "block";
-  video.style.display = "none";
+  resetVideo();
 
-  videoBlob = null;
-  currentURL = "";
-
-  if (!input) {
+  if (!value) {
     showMessage("Please paste a video URL.", "error");
     return;
   }
@@ -378,157 +472,127 @@ function checkVideo() {
   let url;
 
   try {
-    url = new URL(input);
+    url = new URL(value);
 
-    if (!["https:", "http:"].includes(url.protocol)) {
-      throw new Error("Invalid protocol");
+    if (url.protocol !== "https:" ||
+        url.username ||
+        url.password) {
+      throw new Error();
+    }
+  } catch {
+    showMessage("Please enter a valid HTTPS video URL.", "error");
+    return;
+  }
+
+  const extension = getExtension(url);
+
+  if (!allowedExtensions.includes(extension)) {
+    showMessage(
+      "Unsupported URL. Please use a direct MP4, WebM, OGG, MOV or M4V file URL. Social-media watch links are not supported.",
+      "error"
+    );
+    return;
+  }
+
+  getBtn.disabled = true;
+  getBtn.textContent = "Checking...";
+  showMessage("Checking your video with MediaFlow server...");
+
+  try {
+    const response = await fetch(
+      apiURL(url.href, "check"),
+      { method: "GET" }
+    );
+
+    const data = await readAPIResponse(response);
+
+    if (myRequest !== requestNumber) return;
+
+    if (!data.ok) {
+      throw new Error("This video could not be verified.");
     }
 
-  } catch {
-    showMessage("Please enter a valid video URL.", "error");
-    return;
-  }
+    currentURL = url.href;
+    fileName = data.filename || "MediaFlow-Video." + extension;
 
-  // Only direct media files are supported here.
-  const extensionMatch = url.pathname.match(
-    /\.(mp4|webm|ogg|ogv|mov|m4v)$/i
-  );
+    preview.src = apiURL(currentURL, "stream");
+    preview.style.display = "block";
 
-  if (!extensionMatch) {
+    downloadBtn.disabled = false;
 
     showMessage(
-      "This is not a recognized direct video file URL. " +
-      "Social-media watch links require an official download " +
-      "or export option. MediaFlow does not bypass platform restrictions.",
-      "error"
-    );
-
-    downloadBtn.disabled = true;
-    return;
-  }
-
-  currentURL = url.href;
-
-  const extension = extensionMatch[1].toLowerCase();
-
-  fileName = "MediaFlow-Video." + extension;
-
-  downloadBtn.disabled = false;
-
-  video.src = currentURL;
-  video.style.display = "block";
-
-  document.getElementById("videoTitle").textContent =
-    "Your Video Preview";
-
-  video.onerror = function() {
-
-    showMessage(
-      "Video preview failed. The server may block browser access.",
-      "error"
-    );
-
-  };
-
-  video.onloadedmetadata = function() {
-
-    showMessage(
-      "Video detected successfully! Ready to download.",
+      "Video verified successfully. Your preview is ready.",
       "success"
     );
 
-  };
+    preview.onerror = () => {
+      if (myRequest === requestNumber) {
+        showMessage(
+          "Preview failed. The source host may not support browser video streaming.",
+          "error"
+        );
+      }
+    };
 
-  showMessage(
-    "Video URL detected. Loading preview...",
-    ""
-  );
-
+  } catch (error) {
+    if (myRequest === requestNumber) {
+      resetVideo();
+      showMessage(error.message, "error");
+    }
+  } finally {
+    if (myRequest === requestNumber) {
+      getBtn.disabled = false;
+      getBtn.textContent = "Get Video →";
+    }
+  }
 }
 
-async function downloadVideo() {
-
+function downloadVideo() {
   if (!currentURL) {
     showMessage("Please check a video URL first.", "error");
     return;
   }
 
-  const button = document.getElementById("downloadBtn");
+  const downloadURL = apiURL(currentURL, "download");
 
-  button.disabled = true;
-  button.textContent = "Downloading...";
+  const link = document.createElement("a");
+  link.href = downloadURL;
+  link.download = fileName;
 
-  try {
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 
-    const response = await fetch(currentURL);
-
-    if (!response.ok) {
-      throw new Error("Download request failed");
-    }
-
-    const blob = await response.blob();
-
-    if (!blob.type.startsWith("video/")) {
-      throw new Error("URL did not return a video file");
-    }
-
-    const blobURL = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-
-    a.href = blobURL;
-    a.download = fileName;
-
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    setTimeout(() => URL.revokeObjectURL(blobURL), 60000);
-
-    showMessage(
-      "Your video download has started!",
-      "success"
-    );
-
-  } catch (error) {
-
-    showMessage(
-      "Download blocked. This server may not allow cross-origin " +
-      "downloads. Use an authorized download link or a server " +
-      "with CORS permission.",
-      "error"
-    );
-
-  } finally {
-
-    button.disabled = false;
-    button.textContent = "Download Video ↓";
-
-  }
-
+  showMessage(
+    "Download request sent. Your browser will download the video if the source is available.",
+    "success"
+  );
 }
 
 async function copyURL() {
-
   if (!currentURL) {
-    showMessage("No video link available.", "error");
+    showMessage("No verified video link available.", "error");
     return;
   }
 
   try {
-
     await navigator.clipboard.writeText(currentURL);
-
-    showMessage("Video URL copied!", "success");
-
+    showMessage("Original video URL copied!", "success");
   } catch {
-
-    showMessage("Could not copy URL.", "error");
-
+    showMessage("Clipboard access failed. Please copy the URL manually.", "error");
   }
-
 }
 
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") checkVideo();
+});
+
+input.addEventListener("input", () => {
+  requestNumber++;
+  resetVideo();
+  getBtn.disabled = false;
+  getBtn.textContent = "Get Video →";
+});
 </script>
 
 </body>
