@@ -1,91 +1,535 @@
 
-let c = "";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediaFlow - Video Downloader</title>
 
-function go() {
-  let v = document.getElementById('u').value.trim();
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
 
-  if (!v) {
-    alert('Paste a link first');
+body {
+  background: #f0f7ff;
+  color: #0f172a;
+  min-height: 100vh;
+}
+
+nav {
+  padding: 18px 7%;
+  background: white;
+  border-bottom: 1px solid #dbeafe;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+nav a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.hero {
+  text-align: center;
+  padding: 85px 15px 65px;
+  background: linear-gradient(135deg,#bfdbfe,#e0f2fe,#f0f7ff);
+}
+
+h1 {
+  font-size: clamp(35px,5vw,58px);
+  margin-bottom: 18px;
+}
+
+h1 span {
+  color: #2563eb;
+}
+
+.subtitle {
+  color: #475569;
+  max-width: 550px;
+  margin: auto auto 30px;
+  line-height: 1.7;
+}
+
+.download-box {
+  max-width: 720px;
+  margin: auto;
+  padding: 10px;
+  background: white;
+  border: 1px solid #bfdbfe;
+  border-radius: 15px;
+  display: flex;
+  gap: 10px;
+  box-shadow: 0 10px 30px #2563eb20;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 15px;
+  font-size: 15px;
+}
+
+button {
+  border: none;
+  background: #2563eb;
+  color: white;
+  border-radius: 10px;
+  padding: 14px 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+#result {
+  display: none;
+  max-width: 720px;
+  margin: 25px auto 0;
+  background: white;
+  padding: 22px;
+  border-radius: 15px;
+  text-align: left;
+  box-shadow: 0 8px 25px #2563eb15;
+}
+
+#preview {
+  width: 100%;
+  max-height: 400px;
+  background: black;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+
+.status {
+  padding: 12px;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  margin: 12px 0;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.status.error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.status.success {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.actions button {
+  flex: 1;
+}
+
+.secondary {
+  background: #0f172a;
+}
+
+.secondary:hover {
+  background: #334155;
+}
+
+.section {
+  max-width: 1000px;
+  margin: 65px auto;
+  padding: 0 20px;
+}
+
+.section h2 {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 18px;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid #dbeafe;
+}
+
+.card h3 {
+  color: #2563eb;
+  margin-bottom: 12px;
+}
+
+.card p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+footer {
+  background: #0f172a;
+  color: white;
+  text-align: center;
+  padding: 35px 15px;
+}
+
+footer p {
+  color: #94a3b8;
+  margin-top: 10px;
+}
+
+@media(max-width:550px) {
+  .download-box {
+    flex-direction: column;
+  }
+
+  .download-box button {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">⚡ MediaFlow</div>
+  <a href="#home">Home</a>
+</nav>
+
+<section class="hero" id="home">
+
+  <h1>Video <span>Downloader</span></h1>
+
+  <p class="subtitle">
+    Paste an authorized direct video URL.
+    Preview your video and download supported media files.
+  </p>
+
+  <div class="download-box">
+    <input
+      type="url"
+      id="videoURL"
+      placeholder="Paste direct video URL here..."
+    >
+    <button onclick="checkVideo()">Get Video →</button>
+  </div>
+
+  <div id="result">
+
+    <h3 id="videoTitle">Video Preview</h3>
+
+    <div id="message" class="status">
+      Checking video...
+    </div>
+
+    <video
+      id="preview"
+      controls
+      playsinline
+      preload="metadata"
+      style="display:none"
+    ></video>
+
+    <div class="actions">
+
+      <button id="downloadBtn" onclick="downloadVideo()">
+        Download Video ↓
+      </button>
+
+      <button class="secondary" onclick="copyURL()">
+        Copy Link
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section class="section">
+
+  <h2>How It Works</h2>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>01. Copy Video URL</h3>
+      <p>
+        Copy a direct video file link that you own
+        or are authorized to download.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>02. Paste Your Link</h3>
+      <p>
+        Paste the URL into the MediaFlow
+        download box.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>03. Download Video</h3>
+      <p>
+        Preview the video and download
+        the supported media file.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<section class="section">
+
+  <h2>Supported Formats</h2>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>MP4</h3>
+      <p>Common video format.</p>
+    </div>
+
+    <div class="card">
+      <h3>WebM</h3>
+      <p>Web-supported video format.</p>
+    </div>
+
+    <div class="card">
+      <h3>OGG</h3>
+      <p>Supported media format in compatible browsers.</p>
+    </div>
+
+  </div>
+
+</section>
+
+<footer>
+  <h2>⚡ MediaFlow</h2>
+  <p>Simple Video Download Workspace</p>
+  <p>© 2026 MediaFlow</p>
+</footer>
+
+<script>
+
+let currentURL = "";
+let videoBlob = null;
+let fileName = "MediaFlow-Video.mp4";
+
+function showMessage(message, type = "") {
+
+  const box = document.getElementById("message");
+
+  box.textContent = message;
+  box.className = "status " + type;
+
+}
+
+function checkVideo() {
+
+  const input = document.getElementById("videoURL")
+    .value.trim();
+
+  const result = document.getElementById("result");
+  const video = document.getElementById("preview");
+  const downloadBtn = document.getElementById("downloadBtn");
+
+  result.style.display = "block";
+  video.style.display = "none";
+
+  videoBlob = null;
+  currentURL = "";
+
+  if (!input) {
+    showMessage("Please paste a video URL.", "error");
     return;
   }
 
   let url;
 
   try {
-    url = new URL(v);
-    if (!['http:', 'https:'].includes(url.protocol)) {
-      throw new Error();
+    url = new URL(input);
+
+    if (!["https:", "http:"].includes(url.protocol)) {
+      throw new Error("Invalid protocol");
     }
+
   } catch {
-    alert('Please enter a valid URL');
+    showMessage("Please enter a valid video URL.", "error");
     return;
   }
 
-  c = v.split('?si=')[0];
+  // Only direct media files are supported here.
+  const extensionMatch = url.pathname.match(
+    /\.(mp4|webm|ogg|ogv|mov|m4v)$/i
+  );
 
-  let l = url.hostname.toLowerCase();
-  let p = "✓ Valid Web Link";
+  if (!extensionMatch) {
 
-  let th = document.getElementById('thumb');
-  let dl = document.getElementById('dlThumb');
-
-  th.style.display = 'none';
-  dl.style.display = 'none';
-
-  if (l.includes('youtube.com') || l.includes('youtu.be')) {
-    p = "✓ YouTube Video Link";
-
-    let m = v.match(
-      /(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    showMessage(
+      "This is not a recognized direct video file URL. " +
+      "Social-media watch links require an official download " +
+      "or export option. MediaFlow does not bypass platform restrictions.",
+      "error"
     );
 
-    if (m) {
-      let id = m[1];
+    downloadBtn.disabled = true;
+    return;
+  }
 
-      let imgUrl =
-        "https://img.youtube.com/vi/" +
-        id +
-        "/maxresdefault.jpg";
+  currentURL = url.href;
 
-      th.src = imgUrl;
-      th.style.display = 'block';
+  const extension = extensionMatch[1].toLowerCase();
 
-      dl.href = imgUrl;
-      dl.download = "MediaFlow-Thumbnail.jpg";
-      dl.style.display = 'inline-block';
+  fileName = "MediaFlow-Video." + extension;
 
-      th.onerror = function() {
-        this.onerror = null;
-        this.src =
-          "https://img.youtube.com/vi/" +
-          id +
-          "/hqdefault.jpg";
-      };
-    } else {
-      p = "⚠ YouTube Video ID Not Found";
+  downloadBtn.disabled = false;
+
+  video.src = currentURL;
+  video.style.display = "block";
+
+  document.getElementById("videoTitle").textContent =
+    "Your Video Preview";
+
+  video.onerror = function() {
+
+    showMessage(
+      "Video preview failed. The server may block browser access.",
+      "error"
+    );
+
+  };
+
+  video.onloadedmetadata = function() {
+
+    showMessage(
+      "Video detected successfully! Ready to download.",
+      "success"
+    );
+
+  };
+
+  showMessage(
+    "Video URL detected. Loading preview...",
+    ""
+  );
+
+}
+
+async function downloadVideo() {
+
+  if (!currentURL) {
+    showMessage("Please check a video URL first.", "error");
+    return;
+  }
+
+  const button = document.getElementById("downloadBtn");
+
+  button.disabled = true;
+  button.textContent = "Downloading...";
+
+  try {
+
+    const response = await fetch(currentURL);
+
+    if (!response.ok) {
+      throw new Error("Download request failed");
     }
-  }
-  else if (l.includes('instagram.com')) {
-    p = "✓ Instagram Public Link";
-  }
-  else if (l.includes('facebook.com') || l.includes('fb.watch')) {
-    p = "✓ Facebook Public Link";
-  }
-  else if (l.includes('tiktok.com')) {
-    p = "✓ TikTok Public Link";
-  }
-  else if (l.includes('snapchat.com')) {
-    p = "✓ Snapchat Public Link";
+
+    const blob = await response.blob();
+
+    if (!blob.type.startsWith("video/")) {
+      throw new Error("URL did not return a video file");
+    }
+
+    const blobURL = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = blobURL;
+    a.download = fileName;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(blobURL), 60000);
+
+    showMessage(
+      "Your video download has started!",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      "Download blocked. This server may not allow cross-origin " +
+      "downloads. Use an authorized download link or a server " +
+      "with CORS permission.",
+      "error"
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Download Video ↓";
+
   }
 
-  document.getElementById('plat').textContent = p;
-  document.getElementById('clean').textContent = c;
-  document.getElementById('openBtn').href = c;
-  document.getElementById('res').style.display = 'block';
 }
 
-function cp() {
-  navigator.clipboard.writeText(c)
-    .then(() => alert('Clean link copied!'))
-    .catch(() => alert('Copy failed. Please copy manually.'));
+async function copyURL() {
+
+  if (!currentURL) {
+    showMessage("No video link available.", "error");
+    return;
+  }
+
+  try {
+
+    await navigator.clipboard.writeText(currentURL);
+
+    showMessage("Video URL copied!", "success");
+
+  } catch {
+
+    showMessage("Could not copy URL.", "error");
+
+  }
+
 }
+
+</script>
+
+</body>
+</html>
