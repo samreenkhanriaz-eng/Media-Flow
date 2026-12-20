@@ -1,118 +1,91 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MediaFlow</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:#f0f7ff;color:#0f172a;line-height:1.5}
-a{text-decoration:none;color:inherit}
-nav{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid #dbeafe;padding:14px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.25rem}
-.icon{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,99,235,.35)}
-.links{display:flex;gap:22px;font-size:.92rem;color:#475569;font-weight:500}
-.btn{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;padding:9px 18px;border-radius:99px;font-size:.88rem;font-weight:600;box-shadow:0 4px 14px rgba(37,99,235,.3)}
-.hero{text-align:center;padding:75px 6% 65px;background:radial-gradient(circle at top,#bfdbfe 0%,#e0f2fe 45%,#f0f7ff 100%)}
-.dots{color:#2563eb;font-size:1.6rem;letter-spacing:4px;font-weight:900}
-h1{font-size:clamp(2.2rem,5vw,3.5rem);font-weight:800;line-height:1.1;margin:8px 0 14px}
-h1 span{background:linear-gradient(90deg,#2563eb,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.sub{max-width:580px;margin:0 auto 28px;color:#475569}
-.box{max-width:680px;margin:0 auto;background:#fff;padding:9px;border-radius:16px;box-shadow:0 12px 35px rgba(37,99,235,.15);border:1px solid #93c5fd;display:flex;gap:8px;flex-wrap:wrap}
-input{flex:1;min-width:200px;border:none;padding:13px 15px;font-size:.95rem;outline:none}
-button,.action-btn{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;border:none;padding:13px 22px;border-radius:11px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.3);font-size:.9rem;display:inline-block}
-.bar{background:#0f172a;color:#e2e8f0;display:inline-flex;gap:10px;padding:7px 18px;border-radius:0 0 13px 13px;font-size:.78rem;flex-wrap:wrap}
-.bar span{background:#1e293b;color:#38bdf8;padding:2px 8px;border-radius:5px}
-#res{display:none;max-width:640px;margin:22px auto 0;background:#fff;border:1px solid #93c5fd;border-radius:16px;padding:18px;text-align:left;box-shadow:0 10px 25px rgba(37,99,235,.1)}
-#thumb{width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin:10px 0;display:none}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.sec{max-width:1020px;margin:65px auto;padding:0 6%}
-.sec h2{text-align:center;font-size:2rem;margin-bottom:28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
-.card{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:22px;box-shadow:0 4px 15px rgba(37,99,235,.04)}
-.num{color:#2563eb;font-weight:800;margin-bottom:6px}
-.faq{background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:16px 20px;margin-bottom:10px}
-footer{background:#090e1a;color:#94a3b8;padding:50px 6% 10px;margin-top:60px;overflow:hidden}
-.fgrid{max-width:1020px;margin:0 auto 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px}
-.fgrid h5{color:#fff;font-size:.8rem;margin-bottom:10px;text-transform:uppercase}
-.fgrid h5::before{content:"• ";color:#38bdf8}
-.fbot{max-width:1020px;margin:0 auto;border-top:1px solid #1e293b;padding-top:16px;display:flex;justify-content:space-between;font-size:.8rem;flex-wrap:wrap;gap:8px}
-.pill{background:#111827;color:#fff;padding:3px 11px;border-radius:99px}
-.pill span{color:#22c55e}
-.big{text-align:center;font-size:clamp(3.2rem,14vw,10.5rem);font-weight:900;background:linear-gradient(180deg,#38bdf8,#0f172a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:.95;margin-top:24px}
-</style>
-</head>
-<body>
-<nav>
-  <a href="#" class="logo"><div class="icon">⚡</div>MediaFlow</a>
-  <div class="links"><a href="#how">How it works</a><a href="#feat">Features</a><a href="#faq">FAQs</a></div>
-  <a href="#top" class="btn">Check a link ↗</a>
-</nav>
-<section class="hero" id="top">
-  <div class="dots">••</div>
-  <h1>Online media,<br>made <span>simple.</span></h1>
-  <p class="sub">Verify public links from the platforms you use, preview & download HD thumbnails, and copy clean URLs in one shining workspace.</p>
-  <div class="box"><input id="u" placeholder="Paste a public media link here..."><button onclick="go()">Check link →</button></div>
-  <div class="bar">Recognized platforms: <span>YouTube</span><span>Instagram</span><span>Facebook</span><span>TikTok</span><span>Snapchat</span></div>
-  <div id="res">
-    <b id="plat" style="color:#0284c7"></b>
-    <p id="clean" style="font-size:.9rem;margin:6px 0;word-break:break-all"></p>
-    <img id="thumb" alt="Video Thumbnail">
-    <div class="btn-row">
-      <button onclick="cp()" style="padding:9px 15px;font-size:.82rem;background:#0f172a">Copy Clean Link</button>
-      <a id="dlThumb" target="_blank" class="action-btn" style="padding:9px 15px;font-size:.82rem;display:none">Download HD Thumbnail ↓</a>
-      <a id="openBtn" target="_blank" class="action-btn" style="padding:9px 15px;font-size:.82rem;background:#0284c7">Open Original ↗</a>
-    </div>
-  </div>
-</section>
-<section class="sec" id="how"><h2>How it works</h2><div class="grid">
-  <div class="card"><div class="num">01</div><h3>Copy public link</h3><p>Copy any standard URL from YouTube, Instagram, Facebook, TikTok, or Snapchat.</p></div>
-  <div class="card"><div class="num">02</div><h3>Paste in box</h3><p>Drop your link above—no login or signup required.</p></div>
-  <div class="card"><div class="num">03</div><h3>Preview & save</h3><p>Instantly detect the platform, download HD thumbnails, and copy a clean link.</p></div>
-</div></section>
-<section class="sec" id="feat"><h2>Features</h2><div class="grid">
-  <div class="card"><h3>Fast Detection</h3><p>Recognizes major social video links in one click.</p></div>
-  <div class="card"><h3>HD Thumbnail Saver</h3><p>Extracts and opens high-resolution YouTube thumbnails.</p></div>
-  <div class="card"><h3>Clean Link Stripper</h3><p>Removes tracking tags for neat sharing.</p></div>
-</div></section>
-<section class="sec" id="faq"><h2>FAQs</h2>
-  <div class="faq"><h4>What is MediaFlow?</h4><p>A clean workspace to verify, preview thumbnails, and organize public social media links.</p></div>
-  <div class="faq"><h4>Is it free?</h4><p>Yes, 100% free to use on any mobile or computer.</p></div>
-</section>
-<footer>
-  <div class="fgrid">
-    <div><div class="logo" style="color:#fff;margin-bottom:8px"><div class="icon">⚡</div>MediaFlow</div><p style="font-size:.88rem">A modern, shiny workspace for your public media links.</p></div>
-    <div><h5>Product</h5><p><a href="#top">Link checker</a><br><a href="#how">How it works</a><br><a href="#feat">Features</a></p></div>
-    <div><h5>Resources</h5><p><a href="#faq">FAQs</a><br><a href="#top">Back to top</a></p></div>
-    <div><h5>Platforms</h5><p>YouTube<br>Instagram<br>Facebook & more</p></div>
-  </div>
-  <div class="fbot"><div>© 2026 MediaFlow. Public link verification workspace.</div><div class="pill"><span>●</span> Interface online</div></div>
-  <div class="big">MEDIAFLOW</div>
-</footer>
-<script>
-let c="";
-function go(){
-  let v=document.getElementById('u').value.trim();if(!v)return alert('Paste a link first');
-  c=v.split('?si=')[0];let l=v.toLowerCase(),p="✓ Valid Web Link",th=document.getElementById('thumb'),dl=document.getElementById('dlThumb');
-  th.style.display='none';dl.style.display='none';
-  if(l.includes('youtu')){
-    p="✓ YouTube Public Link";
-    let m=v.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-    if(m){
-      let imgUrl="https://ytimg.com"+m[1]+"/hqdefault.jpg";
-      th.src=imgUrl;th.style.display='block';
-      dl.href=imgUrl;dl.style.display='inline-block';
+
+let c = "";
+
+function go() {
+  let v = document.getElementById('u').value.trim();
+
+  if (!v) {
+    alert('Paste a link first');
+    return;
+  }
+
+  let url;
+
+  try {
+    url = new URL(v);
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      throw new Error();
+    }
+  } catch {
+    alert('Please enter a valid URL');
+    return;
+  }
+
+  c = v.split('?si=')[0];
+
+  let l = url.hostname.toLowerCase();
+  let p = "✓ Valid Web Link";
+
+  let th = document.getElementById('thumb');
+  let dl = document.getElementById('dlThumb');
+
+  th.style.display = 'none';
+  dl.style.display = 'none';
+
+  if (l.includes('youtube.com') || l.includes('youtu.be')) {
+    p = "✓ YouTube Video Link";
+
+    let m = v.match(
+      /(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    );
+
+    if (m) {
+      let id = m[1];
+
+      let imgUrl =
+        "https://img.youtube.com/vi/" +
+        id +
+        "/maxresdefault.jpg";
+
+      th.src = imgUrl;
+      th.style.display = 'block';
+
+      dl.href = imgUrl;
+      dl.download = "MediaFlow-Thumbnail.jpg";
+      dl.style.display = 'inline-block';
+
+      th.onerror = function() {
+        this.onerror = null;
+        this.src =
+          "https://img.youtube.com/vi/" +
+          id +
+          "/hqdefault.jpg";
+      };
+    } else {
+      p = "⚠ YouTube Video ID Not Found";
     }
   }
-  else if(l.includes('instagram'))p="✓ Instagram Public Link";
-  else if(l.includes('facebook')||l.includes('fb.'))p="✓ Facebook Public Link";
-  else if(l.includes('tiktok'))p="✓ TikTok Public Link";
-  else if(l.includes('snapchat'))p="✓ Snapchat Public Link";
-  document.getElementById('plat').textContent=p;
-  document.getElementById('clean').textContent=c;
-  document.getElementById('openBtn').href=c;
-  document.getElementById('res').style.display='block';
+  else if (l.includes('instagram.com')) {
+    p = "✓ Instagram Public Link";
+  }
+  else if (l.includes('facebook.com') || l.includes('fb.watch')) {
+    p = "✓ Facebook Public Link";
+  }
+  else if (l.includes('tiktok.com')) {
+    p = "✓ TikTok Public Link";
+  }
+  else if (l.includes('snapchat.com')) {
+    p = "✓ Snapchat Public Link";
+  }
+
+  document.getElementById('plat').textContent = p;
+  document.getElementById('clean').textContent = c;
+  document.getElementById('openBtn').href = c;
+  document.getElementById('res').style.display = 'block';
 }
-function cp(){navigator.clipboard.writeText(c);alert('Clean link copied!');}
-</script>
-</body>
-</html>
+
+function cp() {
+  navigator.clipboard.writeText(c)
+    .then(() => alert('Clean link copied!'))
+    .catch(() => alert('Copy failed. Please copy manually.'));
+}
