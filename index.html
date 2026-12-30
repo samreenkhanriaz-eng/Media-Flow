@@ -12,58 +12,52 @@ const message = document.getElementById("message");
 const getBtn = document.getElementById("getBtn");
 const downloadBtn = document.getElementById("downloadBtn");
 
-// Create official embed area
-const embed = document.createElement("iframe");
-embed.id = "officialEmbed";
-embed.style.cssText =
-  "display:none;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:18px 0";
-embed.allow =
-  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-embed.allowFullscreen = true;
-preview.insertAdjacentElement("afterend", embed);
+let embed = null;
+if (preview) {
+  embed = document.createElement("iframe");
+  embed.id = "officialEmbed";
+  embed.style.cssText =
+    "display:none;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:18px 0";
+  embed.allow =
+    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  embed.allowFullscreen = true;
+  preview.insertAdjacentElement("afterend", embed);
+}
 
 function showMessage(text, type = "") {
+  if (!message) return;
   message.textContent = text;
   message.className = "status " + type;
 }
 
 function resetVideo() {
-  preview.onerror = null;
-  preview.pause();
-  preview.removeAttribute("src");
-  preview.load();
-  preview.style.display = "none";
-
-  embed.removeAttribute("src");
-  embed.style.display = "none";
-
+  if (preview) {
+    preview.onerror = null;
+    preview.onloadedmetadata = null;
+    preview.pause();
+    preview.removeAttribute("src");
+    preview.load();
+    preview.style.display = "none";
+  }
+  if (embed) {
+    embed.removeAttribute("src");
+    embed.style.display = "none";
+  }
   currentURL = "";
   fileName = "MediaFlow-Video.mp4";
-  downloadBtn.disabled = true;
+  if (downloadBtn) downloadBtn.disabled = true;
 }
 
 function getYouTubeId(url) {
   const host = url.hostname.replace(/^www\./, "").toLowerCase();
-
   if (host === "youtu.be") {
     return url.pathname.split("/").filter(Boolean)[0] || null;
   }
-
-  if (
-    host === "youtube.com" ||
-    host === "m.youtube.com" ||
-    host === "music.youtube.com"
-  ) {
-    if (url.pathname === "/watch") {
-      return url.searchParams.get("v");
-    }
-
+  if (["youtube.com", "m.youtube.com", "music.youtube.com"].includes(host)) {
+    if (url.pathname === "/watch") return url.searchParams.get("v");
     const parts = url.pathname.split("/").filter(Boolean);
-    if (["shorts", "embed", "live", "v"].includes(parts[0])) {
-      return parts[1] || null;
-    }
+    if (["shorts", "embed", "live", "v"].includes(parts[0])) return parts[1] || null;
   }
-
   return null;
 }
 
@@ -79,114 +73,83 @@ async function readAPIResponse(response) {
   const data = contentType.includes("application/json")
     ? await response.json().catch(() => ({}))
     : {};
-
   if (!response.ok) {
-    throw new Error(data.error || `Video request failed (${response.status}).`);
+    throw new Error(data.error || `API error (${response.status}) on ${API_ENDPOINT}`);
   }
-
   return data;
 }
 
 async function checkVideo() {
   const myRequest = ++requestNumber;
-  const value = input.value.trim();
+  const value = input ? input.value.trim() : "";
 
-  result.style.display = "block";
+  if (result) result.style.display = "block";
   resetVideo();
 
-  if (!value) {
-    showMessage("Please paste a video URL.", "error");
-    return;
-  }
+  if (!value) return showMessage("Please paste a video URL.", "error");
 
   let url;
   try {
     url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password) {
-      throw new Error();
-    }
+    if (url.protocol !== "https:" || url.username || url.password) throw new Error();
   } catch {
-    showMessage("Please enter a valid HTTPS URL.", "error");
-    return;
+    return showMessage("Please enter a valid HTTPS URL.", "error");
   }
 
-  // Official YouTube embed preview
   const youtubeId = getYouTubeId(url);
   if (youtubeId) {
     if (!/^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
-      showMessage("Invalid YouTube video link.", "error");
-      return;
+      return showMessage("Invalid YouTube video link.", "error");
     }
-
     currentURL = url.href;
-    embed.src =
-      "https://www.youtube-nocookie.com/embed/" +
-      encodeURIComponent(youtubeId);
-    embed.style.display = "block";
-
-    showMessage(
-      "Official YouTube preview is ready. Downloading through MediaFlow is not available for this link.",
-      "success"
-    );
+    if (embed) {
+      embed.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(youtubeId);
+      embed.style.display = "block";
+    }
+    showMessage("Official YouTube preview ready. Direct download is not supported.", "success");
     return;
   }
 
-  // Direct video file check
-  const match = url.pathname.match(/\.([a-z0-9]+)$/i);
-  const extension = match ? match[1].toLowerCase() : "";
-
-  if (!allowedExtensions.includes(extension)) {
-    showMessage(
-      "Use a direct MP4, WebM, OGG, MOV or M4V URL, or a supported YouTube link for preview.",
-      "error"
-    );
-    return;
+  const ext = (url.pathname.match(/\.([a-z0-9]+)$/i)?.[1] || "").toLowerCase();
+  if (!allowedExtensions.includes(ext)) {
+    return showMessage("Use a direct MP4, WebM, OGG, MOV, or M4V URL, or a YouTube link.", "error");
   }
 
-  getBtn.disabled = true;
-  getBtn.textContent = "Checking...";
-  showMessage("Checking authorized video file...");
+  if (getBtn) {
+    getBtn.disabled = true;
+    getBtn.textContent = "Checking...";
+  }
+  showMessage("Checking video...");
 
   try {
     const response = await fetch(apiURL(url.href, "check"));
     const data = await readAPIResponse(response);
-
     if (myRequest !== requestNumber) return;
     if (!data.ok) throw new Error("Video could not be verified.");
 
-    const verifiedURL = url.href;
-    const streamURL = apiURL(verifiedURL, "stream");
-
+    const streamURL = apiURL(url.href, "stream");
     preview.onerror = () => {
       if (myRequest !== requestNumber) return;
-      downloadBtn.disabled = true;
-      showMessage(
-        "Video preview failed. The source may not support streaming or Range requests.",
-        "error"
-      );
+      if (downloadBtn) downloadBtn.disabled = true;
+      showMessage("Preview failed. Check /api/video?action=stream.", "error");
     };
-
     preview.onloadedmetadata = () => {
       if (myRequest !== requestNumber) return;
-      currentURL = verifiedURL;
-      fileName = (data.filename || `MediaFlow-Video.${extension}`).replace(
-        /[/\\?%*:|"<>]/g,
-        "_"
-      );
-      downloadBtn.disabled = false;
+      currentURL = url.href;
+      fileName = (data.filename || `MediaFlow-Video.${ext}`).replace(/[/\\?%*:|"<>]/g, "_");
+      if (downloadBtn) downloadBtn.disabled = false;
       showMessage("Video verified. Preview is ready.", "success");
     };
-
     preview.src = streamURL;
     preview.style.display = "block";
     preview.load();
-  } catch (error) {
+  } catch (err) {
     if (myRequest === requestNumber) {
       resetVideo();
-      showMessage(error.message || "Unable to verify video.", "error");
+      showMessage(err.message || "Verification failed.", "error");
     }
   } finally {
-    if (myRequest === requestNumber) {
+    if (myRequest === requestNumber && getBtn) {
       getBtn.disabled = false;
       getBtn.textContent = "Get Video →";
     }
@@ -194,74 +157,41 @@ async function checkVideo() {
 }
 
 async function downloadVideo() {
-  if (!currentURL) {
-    showMessage("Check a direct video URL first.", "error");
-    return;
-  }
-
+  if (!currentURL) return showMessage("Check a direct video URL first.", "error");
   if (getYouTubeId(new URL(currentURL))) {
-    showMessage(
-      "YouTube preview is available, but downloading is not supported.",
-      "error"
-    );
-    return;
+    return showMessage("YouTube downloading is not supported.", "error");
   }
 
   const downloadURL = apiURL(currentURL, "download");
-  downloadBtn.disabled = true;
-  showMessage("Preparing download...", "");
-
-  try {
-    // Verify the endpoint returns a file rather than a JSON error
-    const headCheck = await fetch(downloadURL, { method: "HEAD" }).catch(
-      () => null
-    );
-
-    if (headCheck && !headCheck.ok) {
-      const errData = await readAPIResponse(headCheck);
-      throw new Error(errData.error || "Download failed.");
-    }
-
-    const link = document.createElement("a");
-    link.href = downloadURL;
-    link.download = fileName;
-    link.rel = "noopener";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    showMessage("Download started.", "success");
-  } catch (error) {
-    showMessage(error.message || "Download request failed.", "error");
-  } finally {
-    downloadBtn.disabled = !currentURL;
-  }
+  const link = document.createElement("a");
+  link.href = downloadURL;
+  link.download = fileName;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  showMessage("Download triggered.", "success");
 }
 
 async function copyURL() {
-  const value = input.value.trim();
-
-  if (!value) {
-    showMessage("Paste a URL first.", "error");
-    return;
-  }
-
+  const value = input ? input.value.trim() : "";
+  if (!value) return showMessage("Paste a URL first.", "error");
   try {
     await navigator.clipboard.writeText(value);
     showMessage("Video link copied!", "success");
   } catch {
-    showMessage("Copy failed. Please copy the URL manually.", "error");
+    showMessage("Copy failed.", "error");
   }
 }
 
-input.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") checkVideo();
+input?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") checkVideo();
 });
-
-input.addEventListener("input", () => {
+input?.addEventListener("input", () => {
   requestNumber++;
   resetVideo();
-  getBtn.disabled = false;
-  getBtn.textContent = "Get Video →";
+  if (getBtn) {
+    getBtn.disabled = false;
+    getBtn.textContent = "Get Video →";
+  }
 });
