@@ -4,17 +4,197 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MediaFlow</title>
+  <style>
+    :root {
+      --bg: #071326;
+      --card: #0d2140;
+      --card-2: #122c54;
+      --text: #eef6ff;
+      --muted: #9ec0e6;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --cyan: #38bdf8;
+      --border: rgba(147, 197, 253, 0.22);
+      --error-bg: rgba(239, 68, 68, 0.16);
+      --error-text: #fecaca;
+      --ok-bg: rgba(14, 165, 233, 0.18);
+      --ok-text: #bae6fd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(37, 99, 235, 0.35), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 780px;
+      background: linear-gradient(180deg, var(--card), var(--card-2));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(2, 8, 23, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="url"] {
+      flex: 1 1 320px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 19, 38, 0.75);
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    input[type="url"]:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    button {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #getBtn {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    #getBtn:hover:not(:disabled) {
+      background: var(--blue-hover);
+    }
+
+    .secondary {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .secondary:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    #result {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .status.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .status.success {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    video {
+      width: 100%;
+      border-radius: 12px;
+      margin: 16px 0 0;
+      background: #020817;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+  </style>
 </head>
 <body>
-  <input id="videoURL" type="url" placeholder="Paste HTTPS video or YouTube URL" />
-  <button id="getBtn" type="button" onclick="checkVideo()">Get Video →</button>
-  <button id="downloadBtn" type="button" onclick="downloadVideo()" disabled>Download</button>
-  <button type="button" onclick="copyURL()">Copy</button>
+  <main class="app">
+    <div class="brand">
+      <div class="logo">M</div>
+      <h1>MediaFlow</h1>
+    </div>
+    <p class="subtitle">Preview official YouTube links or verify direct HTTPS video files.</p>
 
-  <div id="result" style="display:none;">
-    <p id="message" class="status"></p>
-    <video id="preview" controls style="display:none;width:100%;max-width:800px;"></video>
-  </div>
+    <div class="bar">
+      <input id="videoURL" type="url" placeholder="https://example.com/video.mp4 or YouTube URL" autocomplete="off" />
+      <button id="getBtn" type="button" onclick="checkVideo()">Get Video →</button>
+    </div>
+
+    <section id="result">
+      <div id="message" class="status"></div>
+      <video id="preview" controls style="display:none;"></video>
+      <div class="actions">
+        <button id="downloadBtn" type="button" class="secondary" onclick="downloadVideo()" disabled>Download Video</button>
+        <button type="button" class="secondary" onclick="copyURL()">Copy Link</button>
+      </div>
+    </section>
+  </main>
 
   <script src="/app.js"></script>
 </body>
