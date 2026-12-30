@@ -1,4 +1,3 @@
-
 let currentURL = "";
 let fileName = "MediaFlow-Video.mp4";
 let requestNumber = 0;
@@ -18,7 +17,8 @@ const embed = document.createElement("iframe");
 embed.id = "officialEmbed";
 embed.style.cssText =
   "display:none;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:18px 0";
-embed.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+embed.allow =
+  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 embed.allowFullscreen = true;
 preview.insertAdjacentElement("afterend", embed);
 
@@ -28,15 +28,17 @@ function showMessage(text, type = "") {
 }
 
 function resetVideo() {
+  preview.onerror = null;
   preview.pause();
   preview.removeAttribute("src");
   preview.load();
   preview.style.display = "none";
 
-  embed.src = "about:blank";
+  embed.removeAttribute("src");
   embed.style.display = "none";
 
   currentURL = "";
+  fileName = "MediaFlow-Video.mp4";
   downloadBtn.disabled = true;
 }
 
@@ -57,8 +59,7 @@ function getYouTubeId(url) {
     }
 
     const parts = url.pathname.split("/").filter(Boolean);
-
-    if (["shorts", "embed", "live"].includes(parts[0])) {
+    if (["shorts", "embed", "live", "v"].includes(parts[0])) {
       return parts[1] || null;
     }
   }
@@ -67,17 +68,20 @@ function getYouTubeId(url) {
 }
 
 function apiURL(url, action) {
-  const endpoint = new URL(API_ENDPOINT, location.origin);
+  const endpoint = new URL(API_ENDPOINT, window.location.origin);
   endpoint.searchParams.set("url", url);
   endpoint.searchParams.set("action", action);
   return endpoint.pathname + endpoint.search;
 }
 
 async function readAPIResponse(response) {
-  const data = await response.json().catch(() => ({}));
+  const contentType = response.headers.get("content-type") || "";
+  const data = contentType.includes("application/json")
+    ? await response.json().catch(() => ({}))
+    : {};
 
   if (!response.ok) {
-    throw new Error(data.error || "Video request failed.");
+    throw new Error(data.error || `Video request failed (${response.status}).`);
   }
 
   return data;
@@ -96,15 +100,11 @@ async function checkVideo() {
   }
 
   let url;
-
   try {
     url = new URL(value);
-
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password
-    ) throw new Error();
+    if (url.protocol !== "https:" || url.username || url.password) {
+      throw new Error();
+    }
   } catch {
     showMessage("Please enter a valid HTTPS URL.", "error");
     return;
@@ -112,7 +112,6 @@ async function checkVideo() {
 
   // Official YouTube embed preview
   const youtubeId = getYouTubeId(url);
-
   if (youtubeId) {
     if (!/^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
       showMessage("Invalid YouTube video link.", "error");
@@ -123,14 +122,12 @@ async function checkVideo() {
     embed.src =
       "https://www.youtube-nocookie.com/embed/" +
       encodeURIComponent(youtubeId);
-
     embed.style.display = "block";
 
     showMessage(
       "Official YouTube preview is ready. Downloading through MediaFlow is not available for this link.",
       "success"
     );
-
     return;
   }
 
@@ -148,7 +145,6 @@ async function checkVideo() {
 
   getBtn.disabled = true;
   getBtn.textContent = "Checking...";
-
   showMessage("Checking authorized video file...");
 
   try {
@@ -158,24 +154,36 @@ async function checkVideo() {
     if (myRequest !== requestNumber) return;
     if (!data.ok) throw new Error("Video could not be verified.");
 
-    currentURL = url.href;
-    fileName = data.filename || "MediaFlow-Video." + extension;
-
-    preview.src = apiURL(currentURL, "stream");
-    preview.style.display = "block";
-
-    downloadBtn.disabled = false;
-
-    showMessage("Video verified. Preview is ready.", "success");
+    const verifiedURL = url.href;
+    const streamURL = apiURL(verifiedURL, "stream");
 
     preview.onerror = () => {
-      showMessage("Video preview failed. The source may not support streaming.", "error");
+      if (myRequest !== requestNumber) return;
+      downloadBtn.disabled = true;
+      showMessage(
+        "Video preview failed. The source may not support streaming or Range requests.",
+        "error"
+      );
     };
 
+    preview.onloadedmetadata = () => {
+      if (myRequest !== requestNumber) return;
+      currentURL = verifiedURL;
+      fileName = (data.filename || `MediaFlow-Video.${extension}`).replace(
+        /[/\\?%*:|"<>]/g,
+        "_"
+      );
+      downloadBtn.disabled = false;
+      showMessage("Video verified. Preview is ready.", "success");
+    };
+
+    preview.src = streamURL;
+    preview.style.display = "block";
+    preview.load();
   } catch (error) {
     if (myRequest === requestNumber) {
       resetVideo();
-      showMessage(error.message, "error");
+      showMessage(error.message || "Unable to verify video.", "error");
     }
   } finally {
     if (myRequest === requestNumber) {
@@ -185,26 +193,50 @@ async function checkVideo() {
   }
 }
 
-function downloadVideo() {
+async function downloadVideo() {
   if (!currentURL) {
     showMessage("Check a direct video URL first.", "error");
     return;
   }
 
   if (getYouTubeId(new URL(currentURL))) {
-    showMessage("YouTube preview is available, but downloading is not supported.", "error");
+    showMessage(
+      "YouTube preview is available, but downloading is not supported.",
+      "error"
+    );
     return;
   }
 
-  const link = document.createElement("a");
-  link.href = apiURL(currentURL, "download");
-  link.download = fileName;
+  const downloadURL = apiURL(currentURL, "download");
+  downloadBtn.disabled = true;
+  showMessage("Preparing download...", "");
 
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  try {
+    // Verify the endpoint returns a file rather than a JSON error
+    const headCheck = await fetch(downloadURL, { method: "HEAD" }).catch(
+      () => null
+    );
 
-  showMessage("Download request sent.", "success");
+    if (headCheck && !headCheck.ok) {
+      const errData = await readAPIResponse(headCheck);
+      throw new Error(errData.error || "Download failed.");
+    }
+
+    const link = document.createElement("a");
+    link.href = downloadURL;
+    link.download = fileName;
+    link.rel = "noopener";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    showMessage("Download started.", "success");
+  } catch (error) {
+    showMessage(error.message || "Download request failed.", "error");
+  } finally {
+    downloadBtn.disabled = !currentURL;
+  }
 }
 
 async function copyURL() {
@@ -223,7 +255,7 @@ async function copyURL() {
   }
 }
 
-input.addEventListener("keydown", event => {
+input.addEventListener("keydown", (event) => {
   if (event.key === "Enter") checkVideo();
 });
 
