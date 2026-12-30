@@ -3,166 +3,189 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MediaFlow</title>
+  <title>MediaFlow — Online Video Tool</title>
   <style>
     :root {
-      --bg: #071326;
-      --card: #0d2140;
-      --card-2: #122c54;
-      --text: #eef6ff;
-      --muted: #9ec0e6;
       --blue: #2563eb;
-      --blue-hover: #1d4ed8;
-      --cyan: #38bdf8;
-      --border: rgba(147, 197, 253, 0.22);
-      --error-bg: rgba(239, 68, 68, 0.16);
-      --error-text: #fecaca;
-      --ok-bg: rgba(14, 165, 233, 0.18);
-      --ok-text: #bae6fd;
+      --blue-dark: #1d4ed8;
+      --blue-light: #eff6ff;
+      --blue-border: #bfdbfe;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --bg: #ffffff;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      min-height: 100vh;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background:
-        radial-gradient(circle at top, rgba(37, 99, 235, 0.35), transparent 55%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      line-height: 1.5;
     }
 
-    .app {
-      width: 100%;
-      max-width: 780px;
-      background: linear-gradient(180deg, var(--card), var(--card-2));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 24px 60px rgba(2, 8, 23, 0.55);
+    /* Top Header */
+    header {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
     }
 
-    .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
       display: grid;
       place-items: center;
+      font-size: 1.1rem;
       font-weight: 800;
-      color: #ffffff;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      letter-spacing: 0.2px;
-    }
-
-    .subtitle {
-      margin: 0 0 20px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .bar {
+    nav {
       display: flex;
-      gap: 10px;
+      gap: 22px;
       flex-wrap: wrap;
     }
 
-    input[type="url"] {
-      flex: 1 1 320px;
-      padding: 13px 15px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(7, 19, 38, 0.75);
-      color: var(--text);
-      font-size: 0.98rem;
-      outline: none;
-    }
-
-    input[type="url"]:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-    }
-
-    button {
-      padding: 13px 18px;
-      border-radius: 12px;
-      border: 1px solid transparent;
+    nav a {
+      text-decoration: none;
+      color: #374151;
       font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      font-weight: 500;
     }
 
-    button:disabled {
-      opacity: 0.5;
+    nav a:hover {
+      color: var(--blue);
+    }
+
+    /* Hero Section */
+    main {
+      max-width: 780px;
+      margin: 56px auto 64px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 28px;
+    }
+
+    /* Search / Paste Bar */
+    .search-box {
+      display: flex;
+      width: 100%;
+      border: 4px solid var(--blue);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+    }
+
+    .search-box input {
+      flex: 1;
+      border: 0;
+      outline: none;
+      padding: 16px 18px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .search-box input::placeholder {
+      color: #9ca3af;
+    }
+
+    .search-box button {
+      border: 0;
+      background: var(--blue);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0 34px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .search-box button:hover:not(:disabled) {
+      background: var(--blue-dark);
+    }
+
+    .search-box button:disabled {
+      opacity: 0.65;
       cursor: not-allowed;
     }
 
-    #getBtn {
-      background: var(--blue);
-      color: #fff;
-    }
-
-    #getBtn:hover:not(:disabled) {
-      background: var(--blue-hover);
-    }
-
-    .secondary {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .secondary:hover:not(:disabled) {
-      background: rgba(56, 189, 248, 0.24);
-    }
-
-    #result {
-      display: none;
-      margin-top: 20px;
-    }
-
-    .status {
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      background: rgba(255, 255, 255, 0.06);
+    .terms {
+      margin-top: 12px;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
+    .terms a {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+
+    /* Result Box */
+    #result {
+      display: none;
+      margin-top: 28px;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--blue-border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .status {
+      font-size: 0.94rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--blue-light);
+      color: #1e40af;
+    }
+
     .status.error {
-      background: var(--error-bg);
-      color: var(--error-text);
+      background: #fef2f2;
+      color: #b91c1c;
     }
 
     .status.success {
-      background: var(--ok-bg);
-      color: var(--ok-text);
+      background: #eff6ff;
+      color: #1d4ed8;
     }
 
     video {
       width: 100%;
-      border-radius: 12px;
-      margin: 16px 0 0;
-      background: #020817;
+      border-radius: 8px;
+      margin-top: 14px;
+      background: #000;
     }
 
     .actions {
@@ -171,31 +194,301 @@
       margin-top: 14px;
       flex-wrap: wrap;
     }
+
+    .btn-secondary {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--blue-border);
+      background: #fff;
+      color: var(--blue);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--blue-light);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Supported Platforms */
+    .platforms {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .platform-card {
+      background: var(--blue-light);
+      border: 1px solid var(--blue-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.55rem; }
+      .search-box { flex-direction: column; }
+      .search-box button { padding: 14px; }
+    }
   </style>
 </head>
 <body>
-  <main class="app">
-    <div class="brand">
-      <div class="logo">M</div>
-      <h1>MediaFlow</h1>
-    </div>
-    <p class="subtitle">Preview official YouTube links or verify direct HTTPS video files.</p>
+  <header>
+    <a href="#" class="brand">
+      <div class="brand-icon">M</div>
+      <span>MediaFlow</span>
+    </a>
+    <nav>
+      <a href="#youtube">YouTube</a>
+      <a href="#facebook">Facebook</a>
+      <a href="#instagram">Instagram</a>
+      <a href="#tiktok">TikTok</a>
+      <a href="#how">How to</a>
+    </nav>
+  </header>
 
-    <div class="bar">
-      <input id="videoURL" type="url" placeholder="https://example.com/video.mp4 or YouTube URL" autocomplete="off" />
-      <button id="getBtn" type="button" onclick="checkVideo()">Get Video →</button>
+  <main>
+    <h1>Free Online Video Tool</h1>
+
+    <div class="search-box">
+      <input
+        id="videoURL"
+        type="url"
+        placeholder="Paste your video link here"
+        autocomplete="off"
+      />
+      <button id="getBtn" type="button">Download</button>
     </div>
+
+    <p class="terms">
+      Supports direct HTTPS video files (MP4, WebM, MOV, OGG) and official YouTube link previews.
+    </p>
 
     <section id="result">
       <div id="message" class="status"></div>
       <video id="preview" controls style="display:none;"></video>
       <div class="actions">
-        <button id="downloadBtn" type="button" class="secondary" onclick="downloadVideo()" disabled>Download Video</button>
-        <button type="button" class="secondary" onclick="copyURL()">Copy Link</button>
+        <button id="downloadBtn" type="button" class="btn-secondary" disabled>
+          Save Video File
+        </button>
+        <button id="copyBtn" type="button" class="btn-secondary">
+          Copy Link
+        </button>
       </div>
     </section>
+
+    <div class="platforms">
+      <div class="platform-card">facebook.com</div>
+      <div class="platform-card">instagram.com</div>
+      <div class="platform-card">youtube.com</div>
+      <div class="platform-card">tiktok.com</div>
+    </div>
   </main>
 
-  <script src="/app.js"></script>
+  <script>
+    let currentURL = "";
+    let fileName = "MediaFlow-Video.mp4";
+    let requestNumber = 0;
+
+    const API_ENDPOINT = "/api/video";
+    const allowedExtensions = ["mp4", "webm", "ogg", "ogv", "mov", "m4v"];
+
+    const input = document.getElementById("videoURL");
+    const result = document.getElementById("result");
+    const preview = document.getElementById("preview");
+    const message = document.getElementById("message");
+    const getBtn = document.getElementById("getBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const copyBtn = document.getElementById("copyBtn");
+
+    const embed = document.createElement("iframe");
+    embed.id = "officialEmbed";
+    embed.style.cssText =
+      "display:none;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-top:14px";
+    embed.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    embed.allowFullscreen = true;
+    preview.insertAdjacentElement("afterend", embed);
+
+    function showMessage(text, type = "") {
+      message.textContent = text;
+      message.className = "status " + type;
+    }
+
+    function resetVideo() {
+      preview.onerror = null;
+      preview.onloadedmetadata = null;
+      preview.pause();
+      preview.removeAttribute("src");
+      preview.load();
+      preview.style.display = "none";
+
+      embed.removeAttribute("src");
+      embed.style.display = "none";
+
+      currentURL = "";
+      fileName = "MediaFlow-Video.mp4";
+      downloadBtn.disabled = true;
+    }
+
+    function getYouTubeId(url) {
+      const host = url.hostname.replace(/^www\./, "").toLowerCase();
+      if (host === "youtu.be") {
+        return url.pathname.split("/").filter(Boolean)[0] || null;
+      }
+      if (["youtube.com", "m.youtube.com", "music.youtube.com"].includes(host)) {
+        if (url.pathname === "/watch") return url.searchParams.get("v");
+        const parts = url.pathname.split("/").filter(Boolean);
+        if (["shorts", "embed", "live", "v"].includes(parts[0])) return parts[1] || null;
+      }
+      return null;
+    }
+
+    function apiURL(url, action) {
+      const endpoint = new URL(API_ENDPOINT, window.location.origin);
+      endpoint.searchParams.set("url", url);
+      endpoint.searchParams.set("action", action);
+      return endpoint.pathname + endpoint.search;
+    }
+
+    async function readAPIResponse(response) {
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await response.json().catch(() => ({}))
+        : {};
+      if (!response.ok) {
+        throw new Error(data.error || `API error (${response.status}) on ${API_ENDPOINT}`);
+      }
+      return data;
+    }
+
+    async function checkVideo() {
+      const myRequest = ++requestNumber;
+      const value = input.value.trim();
+
+      result.style.display = "block";
+      resetVideo();
+
+      if (!value) return showMessage("Please paste a video URL.", "error");
+
+      let url;
+      try {
+        url = new URL(value);
+        if (url.protocol !== "https:" || url.username || url.password) throw new Error();
+      } catch {
+        return showMessage("Please enter a valid HTTPS URL.", "error");
+      }
+
+      // Official YouTube embed preview
+      const youtubeId = getYouTubeId(url);
+      if (youtubeId) {
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
+          return showMessage("Invalid YouTube video link.", "error");
+        }
+        currentURL = url.href;
+        embed.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(youtubeId);
+        embed.style.display = "block";
+        showMessage("Official YouTube preview ready. Direct download is not supported.", "success");
+        return;
+      }
+
+      // Direct video file check
+      const ext = (url.pathname.match(/\.([a-z0-9]+)$/i)?.[1] || "").toLowerCase();
+      if (!allowedExtensions.includes(ext)) {
+        return showMessage("Use a direct MP4, WebM, OGG, MOV, or M4V URL, or a YouTube link.", "error");
+      }
+
+      getBtn.disabled = true;
+      getBtn.textContent = "Checking...";
+      showMessage("Checking video...");
+
+      try {
+        const response = await fetch(apiURL(url.href, "check"));
+        const data = await readAPIResponse(response);
+        if (myRequest !== requestNumber) return;
+        if (!data.ok) throw new Error("Video could not be verified.");
+
+        const streamURL = apiURL(url.href, "stream");
+        preview.onerror = () => {
+          if (myRequest !== requestNumber) return;
+          downloadBtn.disabled = true;
+          showMessage("Preview failed. Check /api/video?action=stream.", "error");
+        };
+        preview.onloadedmetadata = () => {
+          if (myRequest !== requestNumber) return;
+          currentURL = url.href;
+          fileName = (data.filename || `MediaFlow-Video.${ext}`).replace(/[/\\?%*:|"<>]/g, "_");
+          downloadBtn.disabled = false;
+          showMessage("Video verified. Preview is ready.", "success");
+        };
+        preview.src = streamURL;
+        preview.style.display = "block";
+        preview.load();
+      } catch (err) {
+        if (myRequest === requestNumber) {
+          resetVideo();
+          showMessage(err.message || "Verification failed.", "error");
+        }
+      } finally {
+        if (myRequest === requestNumber) {
+          getBtn.disabled = false;
+          getBtn.textContent = "Download";
+        }
+      }
+    }
+
+    function downloadVideo() {
+      if (!currentURL) return showMessage("Check a direct video URL first.", "error");
+      if (getYouTubeId(new URL(currentURL))) {
+        return showMessage("YouTube downloading is not supported.", "error");
+      }
+
+      const link = document.createElement("a");
+      link.href = apiURL(currentURL, "download");
+      link.download = fileName;
+      link.rel = "noopener";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showMessage("Download triggered.", "success");
+    }
+
+    async function copyURL() {
+      const value = input.value.trim();
+      if (!value) return showMessage("Paste a URL first.", "error");
+      try {
+        await navigator.clipboard.writeText(value);
+        showMessage("Video link copied!", "success");
+      } catch {
+        showMessage("Copy failed.", "error");
+      }
+    }
+
+    getBtn.addEventListener("click", checkVideo);
+    downloadBtn.addEventListener("click", downloadVideo);
+    copyBtn.addEventListener("click", copyURL);
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkVideo();
+    });
+    input.addEventListener("input", () => {
+      requestNumber++;
+      resetVideo();
+      getBtn.disabled = false;
+      getBtn.textContent = "Download";
+    });
+  </script>
 </body>
 </html>
